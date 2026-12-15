@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSIR Twin Cities</title>
+<meta name="claude:search" content="A civic-tech street issue reporter for Islamabad and Rawalpindi. Residents drop pins on a schematic Twin Cities map to report potholes, water leaks, overflowing trash and broken streetlights, upvote and comment, while an admin dashboard assigns tickets to municipal agencies and updates status. Looks like a municipal 311 app with a map, feed cards, status badges and a command dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f6,#0d131a);--card:light-dark(#fff,#161f29);--ink:light-dark(#0f172a,#e6edf5);--mut:light-dark(#5b6778,#9aa8b8);--line:light-dark(#dde3ea,#28333f);--soft:light-dark(#f5f7fa,#1c2632);
+--brand:light-dark(#0a5c36,#3fbf83);--brandInk:light-dark(#fff,#04140c);
+--land:light-dark(#f3f0e6,#18202a);--hill:light-dark(#cfe0c2,#1f3326);--hillE:light-dark(#b7cfa6,#2a4532);--lake:light-dark(#bcd9f2,#1d3a57);--rd:light-dark(#fff,#4d5967);--rdC:light-dark(#c9c6bb,#2c3642);--hw:light-dark(#ffe6a1,#6b5a2c);--hwC:light-dark(#d9b85c,#3a3220);--lbl:light-dark(#3d4757,#b6c2cf);--halo:light-dark(#f3f0e6,#18202a);
+--am:light-dark(#92400e,#fcd34d);--amB:light-dark(#fef3c7,#3a2a08);--amS:#d97706;
+--bl:light-dark(#1e40af,#93c5fd);--blB:light-dark(#dbeafe,#14274a);--blS:#2563eb;
+--pu:light-dark(#5b21b6,#c4b5fd);--puB:light-dark(#ede9fe,#2c1d52);--puS:#7c3aed;
+--em:light-dark(#065f46,#6ee7b7);--emB:light-dark(#d1fae5,#0b3a2c);--emS:#059669;
+--hot:light-dark(#b91c1c,#fca5a5);--hotB:light-dark(#fee2e2,#43161a);
+--warm:light-dark(#9a3412,#fdba74);--warmB:light-dark(#ffedd5,#3d220f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blS);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+select,input[type=text],input[type=search],textarea{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+textarea{resize:vertical;min-height:96px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+/* header */
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px max(16px,2vw);background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo b{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--brand);line-height:1}
+.logo small{display:block;font-size:13px;color:var(--mut);font-weight:500;line-height:1.2}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.bellw{position:relative}
+.bell{position:relative;width:44px;padding:0}
+.bell em{position:absolute;top:4px;right:3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/19px "Public Sans",sans-serif;font-style:normal}
+.npanel{position:absolute;right:0;top:52px;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgb(15 23 42/.18);overflow:hidden}
+.npanel header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.npanel ul{list-style:none;margin:0;padding:0;max-height:min(420px,60vh);overflow:auto}
+.npanel li button{display:grid;grid-template-columns:10px 1fr;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 14px;font-size:14px}
+.npanel li button:hover{background:var(--soft)}
+.npanel li i{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.npanel li.un i{background:var(--blS)}
+.npanel li.un span{font-weight:600}
+.npanel time{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.empty{padding:20px;color:var(--mut);text-align:center;font-size:14px}
+/* views */
+.view{flex:1;min-height:0;overflow:auto}
+#citizen{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(min-width:900px){#citizen{overflow:hidden}.feed{overflow:auto}}
+@media(max-width:899px){#citizen{grid-template-columns:minmax(0,1fr)}.mapwrap{height:min(64vh,600px)}}
+.mapwrap{position:relative;background:var(--land);border-right:1px solid var(--line);overflow:hidden}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+@media(pointer:coarse){#map{touch-action:pan-y}}
+.mapui{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.mapui button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:600;display:grid;place-items:center;box-shadow:0 2px 6px rgb(0 0 0/.1)}
+.legend{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 24px)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:50%}
+.maphint{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mut);max-width:calc(100% - 90px)}
+.pop{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgb(0 0 0/.18);font-size:14px;width:max-content;max-width:260px}
+.pop p{margin:0 0 8px;color:var(--mut)}
+.pop p b{color:var(--ink)}
+/* map svg */
+.land{fill:var(--land)}.hill{fill:var(--hill);stroke:var(--hillE);stroke-width:2}
+.lake{fill:var(--lake)}
+.rdC{fill:none;stroke:var(--rdC);stroke-linecap:round;stroke-linejoin:round}
+.rd{fill:none;stroke:var(--rd);stroke-linecap:round;stroke-linejoin:round}
+.hwC{stroke:var(--hwC)}.hw{stroke:var(--hw)}
+.bnd{fill:none;stroke:var(--mut);stroke-width:2.5;stroke-dasharray:10 8;opacity:.6}
+.lbl text{fill:var(--lbl);paint-order:stroke;stroke:var(--halo);stroke-width:.32em;stroke-linejoin:round;font-weight:600}
+.lbl .rl{font-weight:700;fill:light-dark(#7a5d12,#e7cf8a)}
+.lbl .city{font-weight:800;fill:var(--ink);opacity:.22;stroke:none}
+.lbl .hl{fill:light-dark(#3f6b2e,#9cc98a);font-style:italic}
+.lbl .lk{fill:light-dark(#1f5d93,#8cc2f0);font-style:italic}
+.dot{fill:var(--lbl);opacity:.5}
+.pin{cursor:pointer}
+.pin .ring{fill:none;stroke-width:3;opacity:0}
+.pin.on .ring{opacity:1;animation:pulse 1.6s ease-out infinite;transform-origin:0 -26px;transform-box:view-box}
+@keyframes pulse{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pin.on .ring{animation:none}*{scroll-behavior:auto!important}}
+/* feed */
+.feed{padding:16px max(16px,1.5vw) 28px;display:flex;flex-direction:column;gap:12px}
+.feed>*{flex:none}
+.feedhead{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.feedhead h1{font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.015em}
+.feedhead p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pill svg{width:17px;height:17px}
+.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.frow select{font-size:15px}
+@media(max-width:480px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.frow select:last-child{grid-column:1/-1}}
+.list{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+.card.on{border-color:var(--blS);box-shadow:0 0 0 3px color-mix(in srgb,var(--blS) 25%,transparent)}
+.card img{width:112px;height:112px;object-fit:cover;border-radius:10px;background:var(--soft)}
+@media(max-width:420px){.card{grid-template-columns:84px minmax(0,1fr)}.card img{width:84px;height:84px}}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.cat{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.cat svg{width:16px;height:16px}
+.tag{font:700 12px/1 "Public Sans",sans-serif;padding:4px 6px;border-radius:5px;background:var(--ink);color:var(--card)}
+.tag.rwp{background:light-dark(#334155,#cbd5e1)}
+.card h3{font-size:16px;font-weight:700;margin:4px 0 2px}
+.loc{font-size:14px;color:var(--mut);margin:0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.st,.pr{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-reported{background:var(--amB);color:var(--am)}.s-assigned{background:var(--blB);color:var(--bl)}.s-progress{background:var(--puB);color:var(--pu)}.s-resolved{background:var(--emB);color:var(--em)}
+.pr{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.pr.p-hot{background:var(--hotB);color:var(--hot);border-color:transparent}
+.pr.p-warm{background:var(--warmB);color:var(--warm);border-color:transparent}
+.trk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 10px}
+.trk span{height:5px;border-radius:3px;background:var(--line)}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.up{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.up[aria-pressed=true]{background:var(--blB);color:var(--bl);border-color:transparent}
+.up svg{width:16px;height:16px}
+.cm{color:var(--mut);font-size:14px;display:inline-flex;align-items:center;gap:5px;border:0;background:none;min-height:36px;padding:0 6px}
+.cm svg{width:16px;height:16px}
+.ago{margin-left:auto;font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:4px 0 0}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgb(10 15 25/.55);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);border-radius:18px;width:min(1040px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px rgb(0 0 0/.35)}
+.sheet>header{position:sticky;top:0;z-index:2;background:var(--card);display:flex;gap:12px;align-items:start;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.sheet>header h2{font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.01em}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;flex:none}
+.body{padding:20px;display:grid;gap:20px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:780px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.photo{width:100%;max-height:420px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+h3.sec{font-size:15px;font-weight:800;margin:0 0 10px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px}
+.desc{margin:0;font-size:16px}
+.step{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin-bottom:6px}
+.step div{text-align:center;font-size:13px;position:relative;display:grid;justify-items:center;gap:4px}
+.step div::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:4px;background:var(--line);z-index:0}
+.step div:first-child::before{display:none}
+.step div.done::before{background:var(--c)}
+.step b{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);color:var(--mut);font-size:14px}
+.step .done b{background:var(--c);border-color:var(--c);color:#fff}
+.step .cur b{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.step strong{font-size:13px}
+.step time{color:var(--mut);font-size:12.5px;line-height:1.25}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px}
+.log li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px}
+.log li i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--mut)}
+.log time{display:block;color:var(--mut);font-size:13px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar div{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar div span{display:block;height:100%;border-radius:6px}
+.bar b{text-align:right}
+.ptotal{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ptotal b{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.comments{display:grid;gap:10px}
+.cmt{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.cmt b{font-size:14px}.cmt time{color:var(--mut);font-size:13px;margin-left:6px}
+.cmt p{margin:4px 0 0;overflow-wrap:anywhere}
+.cform{display:grid;gap:8px}
+.cform div{display:flex;gap:8px;flex-wrap:wrap}
+.cform input{flex:1 1 160px}
+/* report form */
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:780px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:14px;align-content:start}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cats label{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
+.cats input{position:absolute;opacity:0;pointer-events:none}
+.cats label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}
+.cats label:has(input:focus-visible){outline:3px solid var(--blS)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.drop .prev{display:flex;gap:12px;align-items:center}
+.drop .prev img{width:96px;height:72px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.samples{display:flex;gap:8px;flex-wrap:wrap}
+.samples button{padding:0;border:2px solid transparent;border-radius:9px;background:none;width:64px;height:48px;overflow:hidden}
+.samples button[aria-pressed=true]{border-color:var(--blS)}
+.samples img{width:100%;height:100%;object-fit:cover;display:block}
+.mini{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--land);height:360px}
+#mini{width:100%;height:100%;display:block;cursor:crosshair}
+.det{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.det b{display:block;font-size:15px}
+.err{color:var(--hot);font-size:14px;font-weight:600;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.prio-prev{font-size:14px;color:var(--mut)}.prio-prev b{color:var(--ink);font-size:18px}
+/* admin */
+.admin{max-width:1320px;margin:0 auto;padding:20px max(16px,2vw) 40px;display:grid;gap:18px}
+.ahead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.ahead h1{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.02em}
+.ahead p{margin:4px 0 0;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi span{font-size:14px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px}
+.kpi small{font-size:13px;color:var(--mut)}
+.kpi.hotk{background:var(--brand);color:var(--brandInk);border-color:transparent}
+.kpi.hotk span,.kpi.hotk small{color:inherit;opacity:.85}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:1100px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools input{grid-column:1/-1}}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.hl td{background:color-mix(in srgb,var(--blS) 8%,transparent)}
+td select{min-height:38px;font-size:14px;padding:4px 8px;width:100%;min-width:9.5em}
+.tt{font-weight:700;display:block}
+.tl{color:var(--mut);font-size:13px}
+.sug{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.pnum{font-weight:800;font-size:16px}
+.pmini{height:5px;border-radius:3px;background:var(--soft);margin-top:4px;width:56px}
+.pmini span{display:block;height:100%;border-radius:3px}
+.side{display:grid;gap:16px}
+.ag{font-size:13px;color:var(--mut);margin:2px 0 0}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+/* toasts */
+.toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:80;width:min(360px,calc(100vw - 32px))}
+.toast{background:var(--ink);color:var(--card);padding:12px 14px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgb(0 0 0/.25);display:flex;gap:10px;align-items:start}
+.toast i{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px}
+footer.sample{font-size:13px;color:var(--mut);text-align:center;padding:4px 16px 0}
+@media(max-width:640px){.maphint{display:none}.logo small{display:none}.seg button{padding:0 10px;font-size:13px}#rep span{display:none}#city{max-width:9.5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="logo">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--brand)"/><path d="M14 9a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" fill="#fff" opacity=".7"/><path d="M26 12a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" fill="#fff"/><circle cx="26" cy="19" r="2.6" fill="var(--brand)"/><circle cx="14" cy="16" r="2.4" fill="var(--brand)"/></svg>
+    <div><b>CSIR Twin Cities</b><small>Islamabad &amp; Rawalpindi street issues</small></div>
+  </div>
+  <select id="city" aria-label="Jurisdiction">
+    <option value="all">All Twin Cities</option><option value="ISB">Islamabad</option><option value="RWP">Rawalpindi</option>
+  </select>
+  <div class="seg" role="group" aria-label="View">
+    <button id="v-citizen" data-view="citizen" aria-pressed="true">Citizen map &amp; feed</button>
+    <button id="v-admin" data-view="admin" aria-pressed="false">Admin dashboard</button>
+  </div>
+  <div class="bellw">
+    <button class="btn bell" id="bell" aria-label="Notifications" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v4.2L4 15.5V17h16v-1.5l-2-3.3V8a6 6 0 0 0-6-6zM9.5 18.5a2.5 2.5 0 0 0 5 0z"/></svg><em id="badge" hidden>0</em></button>
+    <div class="npanel" id="npanel" hidden>
+      <header><b>Notifications</b><button class="btn sm" id="readall">Mark all read</button></header>
+      <ul id="nlist"></ul>
+    </div>
+  </div>
+  <button class="btn pri" id="rep"><svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg><span>Report issue</span></button>
+</header>
+
+<main id="citizen" class="view">
+  <section class="mapwrap" aria-label="Twin Cities map">
+    <svg id="map" role="img" aria-label="Schematic map of Islamabad and Rawalpindi with issue pins"></svg>
+    <div class="maphint">Schematic map, approximate positions. Drag to pan, scroll or use + and − to zoom, click a pin for details.</div>
+    <div class="mapui"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit both cities" style="font-size:14px">Fit</button></div>
+    <div class="legend" id="legend"></div>
+    <div class="pop" id="pop" hidden><p>Drop a report at <b id="popLoc"></b></p><button class="btn pri sm" id="popGo">Report an issue here</button></div>
+  </section>
+  <section class="feed" aria-label="Issue feed">
+    <div class="feedhead">
+      <div><h1 id="fTitle">Twin Cities reports</h1><p id="fSub"></p></div>
+      <select id="sort" aria-label="Sort"><option value="prio">Highest priority</option><option value="new">Newest</option><option value="up">Most upvoted</option></select>
+    </div>
+    <div class="pills" id="pills" role="group" aria-label="Category"></div>
+    <div class="frow">
+      <select id="zone" aria-label="Sector or locality"></select>
+      <select id="fst" aria-label="Status"><option value="all">All statuses</option><option value="open">Open only</option><option value="reported">Reported</option><option value="assigned">Assigned</option><option value="progress">In progress</option><option value="resolved">Resolved</option></select>
+      <button class="btn" id="clr" style="font-size:14px">Clear filters</button>
+    </div>
+    <div class="list" id="list"></div>
+    <footer class="sample">The eight starting reports, names and comments are sample data for demonstration.</footer>
+  </section>
+</main>
+
+<main id="admin" class="view" hidden>
+  <div class="admin">
+    <div class="ahead">
+      <div><h1>Admin command dashboard</h1><p id="aSub">Triage, assign and resolve street issues across the Twin Cities.</p></div>
+      <button class="btn" id="reset">Reset demo data</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="agrid">
+      <section class="panel">
+        <div class="tools">
+          <input type="search" id="q" placeholder="Search by title, ID or locality" aria-label="Search reports">
+          <select id="acity" aria-label="City"><option value="all">Both cities</option><option value="ISB">Islamabad</option><option value="RWP">Rawalpindi</option></select>
+          <select id="ast" aria-label="Status filter"><option value="all">All statuses</option><option value="open">Open only</option><option value="reported">Reported</option><option value="assigned">Assigned</option><option value="progress">In progress</option><option value="resolved">Resolved</option></select>
+        </div>
+        <div class="tw"><table class="stack" id="tbl">
+          <thead><tr><th>Priority</th><th>Issue</th><th>Status</th><th>Assigned authority</th><th>Upvotes</th><th>Open</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+      </section>
+      <aside class="side">
+        <section class="panel"><h3 class="sec">Open tickets by authority</h3><div class="bars" id="agBars"></div></section>
+        <section class="panel"><h3 class="sec">Open tickets by category</h3><div class="bars" id="catBars"></div></section>
+        <section class="panel"><h3 class="sec">Authorities</h3><div id="agList" style="display:grid;gap:10px;font-size:14px"></div></section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="mDetail" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="dSheet"></div></div>
+
+<div class="modal" id="mReport" hidden>
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle" id="rForm" novalidate>
+    <header><div><h2 id="rTitle">Report a street issue</h2><p class="note">Click the map to drop a pin; the nearest sector or locality is detected for you.</p></div><button type="button" class="x" data-close aria-label="Close">×</button></header>
+    <div class="body"><div class="rgrid">
+      <div class="col">
+        <label class="f">Title<input type="text" id="fTitleIn" maxlength="90" placeholder="e.g. Deep pothole outside G-11 Markaz"></label>
+        <div class="f" style="display:grid;gap:6px"><b style="font-size:14px">Category</b><div class="cats" id="fCats"></div></div>
+        <div class="two">
+          <label class="f">City<select id="fCity"><option value="ISB">Islamabad</option><option value="RWP">Rawalpindi</option></select></label>
+          <label class="f">Zone / sector<select id="fZone"></select></label>
+        </div>
+        <label class="f">Description<textarea id="fDesc" maxlength="600" placeholder="What is the problem, how big is it, and is it dangerous?"></textarea></label>
+        <div class="f" style="display:grid;gap:6px"><b style="font-size:14px">Photo</b>
+          <div class="drop">
+            <div class="prev"><img id="fPrev" alt="Photo preview"><div style="display:grid;gap:6px"><label class="btn sm" style="cursor:pointer">Upload photo<input type="file" id="fFile" accept="image/*" hidden></label><button type="button" class="btn sm" id="fNoPhoto">Remove photo</button></div></div>
+            <div><span class="note" style="margin:0 0 6px;display:block">Or pick a sample photo for testing</span><div class="samples" id="fSamples"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="mini"><svg id="mini" role="img" aria-label="Pin dropper map of the Twin Cities"></svg></div>
+        <div class="det" id="fDet"><b>No pin yet</b>Click the map, or pick a zone and the pin goes to its centre.</div>
+        <p class="err" id="fErr" hidden></p>
+      </div>
+    </div></div>
+    <div class="foot"><span class="prio-prev">Initial priority <b id="fPrio">40%</b> · base severity, no upvotes yet, 0 days open</span><div style="display:flex;gap:8px"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Submit report</button></div></div>
+  </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5, HR=36e5;
+const IC={
+ road:'M9.6 3h4.8l4.4 15H5.2zM3 19h18v2H3z',
+ water:'M12 2c4.2 5 7 8.6 7 12a7 7 0 0 1-14 0c0-3.4 2.8-7 7-12z',
+ trash:'M5 7h14l-1.3 13a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8zM3 4h18v2H3zM9 2h6v2H9z',
+ light:'M12 2a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V17h6v-1.6c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2zM9 18.5h6V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z',
+ up:'M12 4l7.5 8H15v8H9v-8H4.5z',
+ cmt:'M4 4h16v12H9l-5 4z',
+ all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const ico=(k,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const CATS={road:{n:'Broken roads',one:'Broken road',sev:40,c:'#dc2626'},water:{n:'Water leaks',one:'Water leak',sev:45,c:'#0891b2'},trash:{n:'Overflowing trash',one:'Overflowing trash',sev:30,c:'#65a30d'},light:{n:'Broken streetlights',one:'Broken streetlight',sev:35,c:'#ca8a04'}};
+const ST=['reported','assigned','progress','resolved'];
+const STN={reported:'Reported',assigned:'Assigned',progress:'In progress',resolved:'Resolved'};
+const STC={reported:'#d97706',assigned:'#2563eb',progress:'#7c3aed',resolved:'#059669'};
+const AG={
+ CDA:{n:'CDA',f:'Capital Development Authority',d:'Islamabad roads & infrastructure'},
+ MCI:{n:'MCI',f:'Metropolitan Corporation Islamabad',d:'Islamabad sanitation & municipal services'},
+ WASA:{n:'WASA Rawalpindi',f:'Water & Sanitation Agency',d:'Rawalpindi water supply & sewerage leaks'},
+ RWMC:{n:'RWMC',f:'Rawalpindi Waste Management Company',d:'Rawalpindi solid waste & trash'},
+ CANT:{n:'RCB / CBC',f:'Rawalpindi & Chaklala Cantonment Boards',d:'Saddar, Westridge & Chaklala areas'},
+ IESCO:{n:'IESCO',f:'Islamabad Electric Supply Company',d:'Streetlights & electrical grid across ISB & RWP'}};
+const CITY={ISB:'Islamabad',RWP:'Rawalpindi'};
+// localities: n,c,la,lo,k (grid|area|block|phase), cant
+const Z=[
+ ['E-7','ISB',33.737,73.050,'grid'],['F-6','ISB',33.727,73.078,'grid'],['F-7','ISB',33.721,73.055,'grid'],['F-8','ISB',33.710,73.037,'grid'],['F-10','ISB',33.697,73.012,'grid'],['F-11','ISB',33.686,72.990,'grid'],
+ ['G-6','ISB',33.712,73.095,'grid'],['G-7','ISB',33.703,73.078,'grid'],['G-8','ISB',33.691,73.048,'grid'],['G-9','ISB',33.683,73.029,'grid'],['G-10','ISB',33.674,73.010,'grid'],['G-11','ISB',33.667,72.990,'grid'],['G-13','ISB',33.656,72.964,'grid'],
+ ['H-8','ISB',33.682,73.061,'grid'],['H-9','ISB',33.668,73.039,'grid'],['H-12 (NUST)','ISB',33.645,72.991,'grid'],
+ ['I-8','ISB',33.671,73.078,'grid'],['I-9','ISB',33.661,73.057,'grid'],['I-10','ISB',33.652,73.033,'grid'],
+ ['Blue Area','ISB',33.716,73.066,'area'],['Bani Gala','ISB',33.713,73.147,'area'],['Bhara Kahu','ISB',33.737,73.180,'area'],['DHA Islamabad','ISB',33.541,73.177,'area'],
+ ['Saddar','RWP',33.596,73.051,'area',1],['Satellite Town','RWP',33.628,73.058,'block'],['Commercial Market','RWP',33.639,73.070,'area'],['Shamsabad','RWP',33.648,73.092,'block'],['Faizabad','RWP',33.662,73.090,'area'],
+ ['Chaklala Scheme III','RWP',33.586,73.096,'area',1],['Westridge','RWP',33.607,73.018,'area',1],['Peshawar Road','RWP',33.616,72.990,'area',1],['Tench Bhatta','RWP',33.622,73.036,'area'],
+ ['Bahria Town Phase 1','RWP',33.559,73.081,'phase'],['Bahria Town Phase 2','RWP',33.550,73.073,'phase'],['Bahria Town Phase 3','RWP',33.553,73.094,'phase'],['Bahria Town Phase 4','RWP',33.543,73.103,'phase'],
+ ['Bahria Town Phase 5','RWP',33.533,73.113,'phase'],['Bahria Town Phase 6','RWP',33.525,73.123,'phase'],['Bahria Town Phase 7','RWP',33.536,73.089,'phase'],['Bahria Town Phase 8','RWP',33.515,73.105,'phase'],
+ ['Airport Housing Society','RWP',33.578,73.114,'area'],['Gulraiz','RWP',33.567,73.131,'area']
+].map(a=>({n:a[0],c:a[1],la:a[2],lo:a[3],k:a[4],cant:!!a[5]}));
+const zByName=n=>Z.find(z=>z.n===n);
+// projection
+const B={n:33.765,s:33.505,w:72.94,e:73.20},W=1000,H=1200;
+const X=lo=>(lo-B.w)/(B.e-B.w)*W, Y=la=>(B.n-la)/(B.n-B.s)*H;
+const LO=x=>B.w+x/W*(B.e-B.w), LA=y=>B.n-y/H*(B.n-B.s);
+const COS=Math.cos(33.63*Math.PI/180);
+function nearest(la,lo){
+ let best=null,bd=1e9;
+ for(const z of Z){const d=Math.hypot((lo-z.lo)*COS,la-z.la);if(d<bd){bd=d;best=z}}
+ const z=best,n=la>=z.la,e=lo>=z.lo;let label=z.n;
+ if(z.k==='grid'){const base=z.n.replace(' (NUST)','');label=`Sector ${base}/${n?(e?3:2):(e?4:1)}${z.n.includes('NUST')?' (NUST)':''}`}
+ else if(z.k==='block')label=`${z.n} Block ${n?(e?'B':'A'):(e?'D':'C')}`;
+ if(bd>0.03)label='Near '+label;
+ return {z,label,full:`${label}, ${CITY[z.c]}`};
+}
+function suggest(i){
+ if(i.cat==='light')return 'IESCO';
+ const z=zByName(i.zone);
+ if(i.city==='ISB')return i.cat==='trash'?'MCI':'CDA';
+ if(z&&z.cant)return 'CANT';
+ if(i.cat==='water')return 'WASA';
+ if(i.cat==='trash')return 'RWMC';
+ return null;
+}
+// seeded rng + generated photos
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const photoCache={};
+function genPhoto(cat,v){
+ const key=cat+v;if(photoCache[key])return photoCache[key];
+ const r=rng(v*131+cat.charCodeAt(0)*7);const R=(a,b)=>a+(b-a)*r();
+ let s='';
+ const night=cat==='light';
+ s+=`<defs><linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${night?'#0b1630':'#a9cbe8'}'/><stop offset='1' stop-color='${night?'#46507a':'#eef3f6'}'/></linearGradient><radialGradient id='gl'><stop offset='0' stop-color='#ffe9a8' stop-opacity='.9'/><stop offset='1' stop-color='#ffe9a8' stop-opacity='0'/></radialGradient></defs>`;
+ s+=`<rect width='640' height='400' fill='url(#sk)'/>`;
+ // hills + buildings
+ s+=`<path d='M0 170 Q120 ${R(110,140)} 240 150 T470 ${R(120,145)} T640 150 V200 H0Z' fill='${night?'#1d2a45':'#9bb59a'}'/>`;
+ let x=-10;while(x<640){const w=R(50,110),h=R(40,110);s+=`<rect x='${x}' y='${200-h}' width='${w}' height='${h}' fill='${night?'#232a40':['#d8cbb3','#c9b99c','#e2d7c2','#bfb3a0'][Math.floor(r()*4)]}'/>`;
+  for(let wy=200-h+10;wy<190;wy+=18)for(let wx=x+8;wx<x+w-10;wx+=16)s+=`<rect x='${wx}' y='${wy}' width='7' height='9' fill='${night?(r()>.55?'#f7d77a':'#30395a'):'#8a9aa8'}' opacity='${night?1:.55}'/>`;
+  x+=w+R(4,14)}
+ if(!night){for(let k=0;k<4;k++){const tx=R(20,620);s+=`<rect x='${tx-3}' y='175' width='6' height='28' fill='#6b4f2a'/><circle cx='${tx}' cy='${R(160,172)}' r='${R(16,26)}' fill='#5f8f4e'/>`}}
+ // ground
+ s+=`<rect y='200' width='640' height='200' fill='${night?'#3a3d47':'#bcb3a2'}'/>`;
+ s+=`<polygon points='60,400 580,400 380,200 260,200' fill='${night?'#26282f':'#55595f'}'/>`;
+ for(let k=0;k<5;k++){const t=k/5,y1=205+t*t*195+6,y2=y1+8+t*22,w=2+t*7;s+=`<polygon points='${320-w*.6},${y1} ${320+w*.6},${y1} ${320+w},${y2} ${320-w},${y2}' fill='#e9e4d6' opacity='.8'/>`}
+ if(cat==='road'){
+  for(let k=0;k<3;k++){const cx=R(220,430),cy=R(270,370),rx=R(34,70),ry=rx*R(.3,.42);
+   s+=`<ellipse cx='${cx}' cy='${cy}' rx='${rx+8}' ry='${ry+5}' fill='#3d3f43'/><ellipse cx='${cx}' cy='${cy+2}' rx='${rx}' ry='${ry}' fill='#2a2b2e'/><ellipse cx='${cx-4}' cy='${cy+3}' rx='${rx*.7}' ry='${ry*.55}' fill='#6b7f91' opacity='.85'/><ellipse cx='${cx-rx*.25}' cy='${cy}' rx='${rx*.25}' ry='${ry*.15}' fill='#cfe0ee' opacity='.6'/>`;
+   for(let g=0;g<6;g++)s+=`<circle cx='${cx+R(-rx,rx)}' cy='${cy+R(-ry,ry)+ry}' r='${R(2,4)}' fill='#7a7b7f'/>`}
+  const cx=R(450,520);s+=`<polygon points='${cx-14},360 ${cx+14},360 ${cx+4},300 ${cx-4},300' fill='#f97316'/><rect x='${cx-9}' y='322' width='18' height='8' fill='#fff'/><rect x='${cx-20}' y='358' width='40' height='8' rx='2' fill='#c2410c'/>`;
+ }
+ if(cat==='water'){
+  const px=R(250,380);
+  s+=`<ellipse cx='${px}' cy='330' rx='210' ry='52' fill='#5d7f9b' opacity='.9'/><ellipse cx='${px-10}' cy='326' rx='160' ry='34' fill='#8fb6d6' opacity='.85'/>`;
+  for(let k=0;k<6;k++)s+=`<ellipse cx='${px+R(-140,140)}' cy='${R(310,350)}' rx='${R(14,40)}' ry='3' fill='#e6f2fb' opacity='.7'/>`;
+  s+=`<rect x='${px-40}' y='296' width='80' height='16' rx='6' fill='#6e7378'/><rect x='${px-6}' y='292' width='12' height='24' fill='#4a4f55'/>`;
+  for(let k=0;k<7;k++){const a=R(-1.1,1.1),h=R(60,120);s+=`<path d='M${px} 296 Q${px+a*60} ${296-h} ${px+a*110} ${300-h*.3}' stroke='#bfe3fa' stroke-width='${R(2,5)}' fill='none' opacity='.85' stroke-linecap='round'/>`}
+ }
+ if(cat==='trash'){
+  const bx=R(90,170);
+  for(let k=0;k<18;k++)s+=`<ellipse cx='${bx+R(-70,150)}' cy='${R(300,372)}' rx='${R(14,30)}' ry='${R(10,22)}' fill='${['#1f2328','#2b3440','#3b5c8a','#e6e2d8','#24292f'][Math.floor(r()*5)]}'/>`;
+  s+=`<rect x='${bx}' y='240' width='110' height='100' rx='6' fill='#2f7d3b'/><rect x='${bx-6}' y='232' width='122' height='14' rx='4' fill='#25652f'/><rect x='${bx+10}' y='262' width='90' height='4' fill='#256a31'/>`;
+  for(let k=0;k<9;k++)s+=`<ellipse cx='${bx+R(5,105)}' cy='${R(205,236)}' rx='${R(16,28)}' ry='${R(12,20)}' fill='${['#1f2328','#3b5c8a','#e6e2d8','#2b3440'][Math.floor(r()*4)]}'/>`;
+  for(let k=0;k<26;k++)s+=`<rect x='${R(60,600)}' y='${R(300,395)}' width='${R(5,14)}' height='${R(3,8)}' fill='${['#f3f0e8','#d9534f','#f0c419','#9ad0f5'][Math.floor(r()*4)]}' transform='rotate(${R(0,90)})' transform-origin='center' opacity='.9'/>`;
+ }
+ if(night){
+  const fx=R(470,540);
+  s+=`<circle cx='${fx+30}' cy='196' r='70' fill='url(#gl)'/><rect x='${fx}' y='190' width='5' height='120' fill='#5a6078'/><rect x='${fx}' y='188' width='34' height='5' fill='#5a6078'/><rect x='${fx+26}' y='190' width='14' height='6' rx='2' fill='#fff3c4'/>`;
+  const dx=R(120,190);
+  s+=`<rect x='${dx}' y='70' width='10' height='330' fill='#2b3045'/><path d='M${dx+5} 74 Q${dx+40} 56 ${dx+90} 66' stroke='#2b3045' stroke-width='8' fill='none'/><rect x='${dx+70}' y='62' width='44' height='14' rx='5' fill='#3a4058'/><rect x='${dx+76}' y='74' width='32' height='5' rx='2' fill='#56607e'/>`;
+  s+=`<rect x='${dx+120}' y='12' width='160' height='34' rx='8' fill='#0e1426' opacity='.0'/>`;
+ }
+ const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400' preserveAspectRatio='xMidYMid slice'>${s}</svg>`);
+ return photoCache[key]=uri;
+}
+const img=i=>i.photo||genPhoto(i.cat,i.pv||1);
+
+// state
+const state={issues:[],notifs:[],view:'citizen',city:'all',cat:'all',zone:'all',fst:'all',sort:'prio',sel:null,q:'',ast:'all',seq:1009,detail:null};
+const KEY='csir-twin-cities-v1';
+function seed(){
+ const now=Date.now();
+ const mk=o=>{
+  const created=now-o.days*DAY, idx=ST.indexOf(o.status), log=[{t:created,s:'reported',text:'Report submitted by a resident'}];
+  if(idx>=1){const t=created+o.days*DAY*.22;log.push({t,text:`Assigned to ${AG[o.agency].n}`});log.push({t:t+6e4,s:'assigned',text:'Status changed to Assigned'})}
+  if(idx>=2)log.push({t:created+o.days*DAY*.5,s:'progress',text:o.pmsg||'Field crew dispatched, work in progress'});
+  if(idx>=3)log.push({t:created+o.days*DAY*.92,s:'resolved',text:o.rmsg||'Marked resolved by the agency'});
+  return {id:'CSIR-'+o.id,title:o.title,cat:o.cat,city:o.city,zone:o.zone,loc:o.loc,la:o.la,lo:o.lo,desc:o.desc,pv:o.pv,photo:null,up:o.up,voted:false,status:o.status,agency:o.agency||null,created,resolvedAt:idx===3?created+o.days*DAY*.92:null,log,
+   comments:(o.c||[]).map(([who,h,text])=>({who,t:now-h*HR,text}))};
+ };
+ state.issues=[
+  mk({id:1001,title:'Water main burst flooding Satellite Town Block B',cat:'water',city:'RWP',zone:'Satellite Town',loc:'Satellite Town Block B',la:33.6305,lo:73.0612,pv:2,up:48,days:4.2,status:'progress',agency:'WASA',pmsg:'WASA crew excavating the line, supply shut 10am to 4pm',
+   desc:'A 12-inch supply line burst near the Block B park. Water has been gushing onto the road since early morning and the street is knee-deep near the mosque. Several houses have no supply.',
+   c:[['Ayesha Khan',70,'Our tank has been empty for two days. Please prioritise.'],['Usman Tariq',30,'WASA truck is here now, they have dug up half the road.'],['Sana Malik',5,'Still leaking at the corner of the park this evening.']]}),
+  mk({id:1002,title:'Streetlights out along IJP Road near I-9',cat:'light',city:'ISB',zone:'I-9',loc:'Sector I-9/1',la:33.6556,lo:73.0525,pv:3,up:31,days:6.3,status:'assigned',agency:'IESCO',
+   desc:'Roughly a kilometre of IJP Road between the I-9 turn and Pirwadhai Morr is completely dark. Heavy trucks use this stretch at night and motorcyclists cannot see the broken patches.',
+   c:[['Bilal Ahmed',96,'Almost hit a pedestrian here last night.'],['Nida S.',20,'IESCO complaint number given, no one has come yet.']]}),
+  mk({id:1003,title:'Deep potholes on Srinagar Highway near G-11',cat:'road',city:'ISB',zone:'G-11',loc:'Sector G-11/1',la:33.6606,lo:72.9862,pv:4,up:57,days:3.1,status:'reported',
+   desc:'Three large potholes on the eastbound lane just after the G-11 interchange. Cars are swerving into the fast lane to avoid them, and two motorbikes have already fallen.',
+   c:[['Hamza R.',60,'Damaged my rim here yesterday.'],['Fatima Z.',12,'Please put at least a warning sign before the rain.']]}),
+  mk({id:1004,title:'Overflowing garbage containers at Commercial Market',cat:'trash',city:'RWP',zone:'Commercial Market',loc:'Commercial Market',la:33.6386,lo:73.0712,pv:5,up:39,days:2.4,status:'assigned',agency:'RWMC',
+   desc:'Both containers behind the food street are overflowing onto the road. Waste has not been lifted for three days and stray dogs are scattering it across the parking.',
+   c:[['Imran Qureshi',40,'Shopkeepers are burning some of it, the smoke is terrible.']]}),
+  mk({id:1005,title:'Road cave-in at F-10 Markaz',cat:'road',city:'ISB',zone:'F-10',loc:'Sector F-10/3 (Markaz)',la:33.6978,lo:73.0146,pv:6,up:72,days:5,status:'progress',agency:'CDA',pmsg:'CDA has cordoned off the site and started backfilling',
+   desc:'A section of road about two metres wide has caved in at the Markaz roundabout, likely from a leaking sewer underneath. One lane is fully blocked and traffic backs up at rush hour.',
+   c:[['Sana Malik',100,'This is dangerous at night, there is no barrier.'],['Usman Tariq',48,'CDA barriers are up now, thank you.'],['Ayesha Khan',8,'Work seems slow, only two workers on site today.']]}),
+  mk({id:1006,title:'Blocked storm drain flooding Bahria Town Phase 7',cat:'water',city:'RWP',zone:'Bahria Town Phase 7',loc:'Bahria Town Phase 7',la:33.5362,lo:73.0886,pv:7,up:22,days:1.2,status:'reported',
+   desc:'The storm drain near the Phase 7 food court is choked with plastic and construction waste. After yesterday\'s rain the service road is flooded and sewage is backing up.',
+   c:[['Bilal Ahmed',10,'Same problem every monsoon.']]}),
+  mk({id:1007,title:'Dark stretch on Bank Road, Saddar',cat:'light',city:'RWP',zone:'Saddar',loc:'Saddar',la:33.5958,lo:73.0498,pv:8,up:18,days:9,status:'resolved',agency:'IESCO',rmsg:'IESCO replaced 7 fused lamps and a faulty timer',
+   desc:'Seven streetlights on Bank Road near the Saddar flyover have been off for over a week, making the market area unsafe after dark.',
+   c:[['Nida S.',30,'All lights working again tonight. Thanks!']]}),
+  mk({id:1008,title:'Garbage heap behind G-9 Markaz (Karachi Company)',cat:'trash',city:'ISB',zone:'G-9',loc:'Sector G-9/1 (Markaz)',la:33.6812,lo:73.0272,pv:9,up:26,days:3.5,status:'progress',agency:'MCI',pmsg:'MCI sanitation team clearing the heap in two shifts',
+   desc:'An open dumping spot has formed behind the Karachi Company bus stop. The smell reaches the flats nearby and the heap is spreading onto the service road.',
+   c:[['Hamza R.',26,'Two trucks came this morning, half of it is gone.']]})
+ ];
+ state.notifs=[
+  {id:3,t:now-6*HR,text:'CSIR-1005 moved to In progress: CDA crew on site at F-10 Markaz',iid:'CSIR-1005',read:false},
+  {id:2,t:now-20*HR,text:'CSIR-1004 assigned to RWMC (Rawalpindi Waste Management Company)',iid:'CSIR-1004',read:false},
+  {id:1,t:now-2*DAY,text:'CSIR-1007 resolved by IESCO: Bank Road lights restored',iid:'CSIR-1007',read:true}];
+ state.seq=1009;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.issues)&&d.issues.length){state.issues=d.issues;state.notifs=d.notifs||[];state.seq=d.seq||1009;return}}catch(e){}seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({issues:state.issues,notifs:state.notifs,seq:state.seq}))}catch(e){}}
+const byId=id=>state.issues.find(i=>i.id===id);
+const days=i=>((i.resolvedAt||Date.now())-i.created)/DAY;
+function prio(i){const base=CATS[i.cat].sev,up=Math.min(35,Math.round(i.up*.5)),d=days(i),age=Math.min(25,Math.round(d*2.5));return{base,up,age,d,total:Math.min(100,base+up+age)}}
+const pcls=p=>p>=75?'p-hot':p>=55?'p-warm':'';
+const pcol=p=>p>=75?'#dc2626':p>=55?'#ea580c':'#64748b';
+function ago(t){const s=(Date.now()-t)/1e3;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';const d=Math.floor(s/86400);return d+(d===1?' day ago':' days ago')}
+const fmt=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const dur=d=>d<1?Math.max(1,Math.round(d*24))+' h':Math.round(d)+(Math.round(d)===1?' day':' days');
+const stB=s=>`<span class="st s-${s}">${STN[s]}</span>`;
+const prB=i=>{const p=prio(i).total;return`<span class="pr ${pcls(p)}" title="Priority score">Priority ${p}%</span>`};
+const tag=c=>`<span class="tag ${c.toLowerCase()}">${c}</span>`;
+const trk=i=>{const k=ST.indexOf(i.status);return`<div class="trk" aria-label="Progress: ${STN[i.status]}">${ST.map((s,j)=>`<span style="${j<=k?'background:'+STC[i.status]:''}"></span>`).join('')}</div>`};
+
+// notifications & toasts
+function notify(text,iid,color){state.notifs.unshift({id:Date.now()+Math.random(),t:Date.now(),text,iid,read:false});toast(text,color);renderBell()}
+function toast(text,color='#2563eb'){const el=document.createElement('div');el.className='toast';el.innerHTML=`<i style="background:${color}"></i><span>${esc(text)}</span>`;$('#toasts').append(el);setTimeout(()=>el.remove(),4500)}
+function renderBell(){
+ const u=state.notifs.filter(n=>!n.read).length;const b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u;
+ $('#bell').setAttribute('aria-label',`Notifications, ${u} unread`);
+ $('#nlist').innerHTML=state.notifs.length?state.notifs.slice(0,40).map(n=>`<li class="${n.read?'':'un'}"><button data-nid="${n.id}"><i></i><span>${esc(n.text)}<time>${ago(n.t)}</time></span></button></li>`).join(''):'<li class="empty">No notifications yet.</li>';
+}
+
+// filtering
+function visible(i){
+ if(state.city!=='all'&&i.city!==state.city)return false;
+ if(state.cat!=='all'&&i.cat!==state.cat)return false;
+ if(state.zone!=='all'&&i.zone!==state.zone)return false;
+ if(state.fst==='open'&&i.status==='resolved')return false;
+ if(!['all','open'].includes(state.fst)&&i.status!==state.fst)return false;
+ return true;
+}
+function sorted(list,how){const f={prio:(a,b)=>prio(b).total-prio(a).total,new:(a,b)=>b.created-a.created,up:(a,b)=>b.up-a.up}[how];return[...list].sort(f)}
+
+// MAP
+const ROADS=[
+ {n:'Srinagar Highway',hw:1,p:[[33.636,72.945],[33.646,72.970],[33.656,72.995],[33.668,73.018],[33.680,73.040],[33.694,73.063]]},
+ {n:'Islamabad Expressway',hw:1,p:[[33.694,73.063],[33.680,73.078],[33.663,73.087],[33.645,73.105],[33.620,73.128],[33.590,73.140],[33.560,73.150],[33.525,73.165],[33.505,73.172]]},
+ {n:'IJP Road',p:[[33.638,73.008],[33.644,73.030],[33.650,73.050],[33.656,73.068],[33.663,73.087]]},
+ {n:'Murree Road',hw:1,p:[[33.594,73.055],[33.612,73.066],[33.630,73.075],[33.648,73.083],[33.663,73.087],[33.690,73.097],[33.716,73.108],[33.728,73.140],[33.737,73.180],[33.742,73.200]]},
+ {n:'GT Road',hw:1,p:[[33.640,72.940],[33.622,72.972],[33.608,73.003],[33.598,73.033],[33.590,73.062],[33.575,73.090],[33.555,73.120],[33.535,73.150],[33.515,73.180],[33.506,73.200]]},
+ {n:'Jinnah Avenue',p:[[33.700,73.010],[33.710,73.040],[33.719,73.068],[33.727,73.095]]},
+ {n:'Kashmir Avenue',p:[[33.679,72.975],[33.690,73.000],[33.700,73.024]]},
+ {n:'Park Road',p:[[33.663,73.087],[33.680,73.110],[33.690,73.140],[33.700,73.165]]}
+];
+const pts=p=>p.map(([la,lo])=>`${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join(' ');
+function baseMap(pfx,{labels=true}={}){
+ let s=`<rect class="land" x="-2000" y="-2000" width="${W+4000}" height="${H+4000}"/>`;
+ // Margalla hills
+ let hp=`M-2000 -2000 H${W+2000} V${Y(33.752)} `;for(let lo=73.20;lo>=72.94;lo-=0.013){const la=33.744+0.006*Math.sin(lo*290)+0.004*Math.cos(lo*610)+(lo<73.0?0.004:0);hp+=`L${X(lo).toFixed(1)} ${Y(la).toFixed(1)} `}
+ hp+=`L-2000 ${Y(33.748)}Z`;s+=`<path class="hill" d="${hp}"/>`;
+ for(let k=0;k<9;k++){const lo=72.955+k*0.028;s+=`<path d="M${X(lo)-30} ${Y(33.752)} Q${X(lo)} ${Y(33.762)} ${X(lo)+30} ${Y(33.752)}" fill="none" stroke="var(--hillE)" stroke-width="3"/>`}
+ // Rawal lake
+ s+=`<path class="lake" d="M${X(73.098)} ${Y(33.700)} C${X(73.100)} ${Y(33.712)} ${X(73.125)} ${Y(33.714)} ${X(73.138)} ${Y(33.707)} C${X(73.146)} ${Y(33.700)} ${X(73.128)} ${Y(33.692)} ${X(73.115)} ${Y(33.695)} C${X(73.108)} ${Y(33.690)} ${X(73.098)} ${Y(33.694)} ${X(73.098)} ${Y(33.700)}Z"/>`;
+ // Nullah Leh
+ s+=`<path d="${'M'+pts([[33.690,73.050],[33.672,73.062],[33.650,73.063],[33.630,73.055],[33.612,73.046],[33.595,73.040],[33.578,73.045]]).replace(/ /g,' L')}" fill="none" stroke="var(--lake)" stroke-width="5" stroke-linecap="round"/>`;
+ // boundary
+ s+=`<polyline class="bnd" points="${pts([[33.636,72.940],[33.640,73.000],[33.646,73.030],[33.652,73.055],[33.660,73.082],[33.668,73.100],[33.650,73.112],[33.624,73.131],[33.592,73.142],[33.560,73.152],[33.525,73.167],[33.505,73.174]])}"/>`;
+ // roads
+ for(const r of ROADS){s+=`<polyline class="rdC ${r.hw?'hwC':''}" stroke-width="${r.hw?13:9}" points="${pts(r.p)}"/>`}
+ for(const r of ROADS){s+=`<polyline class="rd ${r.hw?'hw':''}" stroke-width="${r.hw?8:5}" points="${pts(r.p)}"/>`}
+ // locality dots
+ for(const z of Z)s+=`<circle class="dot" cx="${X(z.lo)}" cy="${Y(z.la)}" r="4"/>`;
+ if(labels){
+  let l='';
+  l+=`<text class="city" x="${X(72.948)}" y="${Y(33.712)}" font-size="2.6em">Islamabad</text><text class="city" x="${X(72.965)}" y="${Y(33.575)}" font-size="2.6em">Rawalpindi</text>`;
+  l+=`<text class="hl" x="${X(73.03)}" y="${Y(33.756)}" font-size="1.15em">Margalla Hills National Park</text>`;
+  l+=`<text class="lk" x="${X(73.104)}" y="${Y(33.718)}">Rawal Lake</text>`;
+  ROADS.forEach((r,k)=>{let p=r.p;if(X(p[0][1])>X(p[p.length-1][1]))p=[...p].reverse();l+=`<path id="${pfx}r${k}" d="M${pts(p).replace(/ /g,' L')}" fill="none"/><text class="rl" dy="-0.7em"><textPath href="#${pfx}r${k}" startOffset="${r.n==='Murree Road'?'22%':r.n==='GT Road'?'12%':'30%'}">${r.n}</textPath></text>`});
+  for(const z of Z){const short=z.k==='phase'?z.n.replace('Bahria Town Phase ','Ph '):z.n;l+=`<text x="${X(z.lo)+7}" y="${Y(z.la)+4}">${esc(short)}</text>`}
+  l+=`<text x="${X(73.088)}" y="${Y(33.523)}" font-style="italic">Bahria Town</text>`;
+  s+=`<g class="lbl" id="${pfx}lbl">${l}</g>`;
+ }
+ return s;
+}
+function pinSVG(i,k,on){
+ const c=STC[i.status],cc=CATS[i.cat].c;
+ return `<g class="pin${on?' on':''}" data-id="${i.id}" transform="translate(${X(i.lo).toFixed(1)} ${Y(i.la).toFixed(1)}) scale(${k})" tabindex="0" role="button" aria-label="${esc(i.title)}, ${STN[i.status]}"><ellipse cx="0" cy="0" rx="7" ry="2.5" fill="rgba(0,0,0,.25)"/><circle class="ring" cx="0" cy="-26" r="17" stroke="${c}"/><path d="M0 0C-4-9-15-15-15-26a15 15 0 1 1 30 0c0 11-11 17-15 26z" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-26" r="10.5" fill="#fff"/><path d="${IC[i.cat]}" fill="${cc}" transform="translate(-7.8 -33.8) scale(.65)"/></g>`;
+}
+// main map with zoom/pan
+const map=$('#map');const vb={x:0,y:0,w:W,h:H};
+map.innerHTML=`<g id="mbase">${baseMap('m')}</g><g id="mpins"></g>`;
+function scaleNow(){const r=map.getBoundingClientRect();return Math.min(r.width/vb.w,r.height/vb.h)||1}
+function applyVB(){map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const s=scaleNow();$('#mlbl').setAttribute('font-size',(12.5/s).toFixed(1));renderPins()}
+function fit(){const r=map.getBoundingClientRect();const a=r.width/r.height||1;vb.h=H*1.02;vb.w=vb.h*a;if(vb.w<W*1.02){vb.w=W*1.02;vb.h=vb.w/a}vb.x=W/2-vb.w/2;vb.y=H/2-vb.h/2;applyVB()}
+function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){const nw=Math.min(W*3,Math.max(W*0.12,vb.w*f));const k=nw/vb.w;vb.x=cx-(cx-vb.x)*k;vb.y=cy-(cy-vb.y)*k;vb.w=nw;vb.h*=k;applyVB()}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function renderPins(){
+ const k=(0.95/scaleNow()).toFixed(3);const list=state.issues.filter(visible);
+ const sel=list.find(i=>i.id===state.sel);
+ $('#mpins').innerHTML=list.filter(i=>i!==sel).sort((a,b)=>a.la<b.la?1:-1).map(i=>pinSVG(i,k,false)).join('')+(sel?pinSVG(sel,k,true):'');
+}
+$('#zin').onclick=()=>zoom(0.7);$('#zout').onclick=()=>zoom(1/0.7);$('#zfit').onclick=fit;
+map.addEventListener('wheel',e=>{e.preventDefault();const p=svgPt(map,e);zoom(e.deltaY>0?1.15:1/1.15,p.x,p.y)},{passive:false});
+let drag=null;
+map.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false,id:e.pointerId}});
+map.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;map.classList.add('drag');try{map.setPointerCapture(drag.id)}catch(_){}}
+ if(drag.moved){const s=scaleNow();vb.x=drag.vx-dx/s;vb.y=drag.vy-dy/s;map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}});
+const endDrag=e=>{if(!drag)return;const moved=drag.moved;drag=null;map.classList.remove('drag');if(moved)return;mapClick(e)};
+map.addEventListener('pointerup',endDrag);map.addEventListener('pointercancel',()=>{drag=null;map.classList.remove('drag')});
+let popAt=null;
+function mapClick(e){
+ const pin=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pin');
+ $('#pop').hidden=true;
+ if(pin){select(pin.dataset.id,true);openDetail(pin.dataset.id);return}
+ const p=svgPt(map,e),la=LA(p.y),lo=LO(p.x);if(la<B.s||la>B.n||lo<B.w||lo>B.e)return;
+ popAt={la,lo};const nr=nearest(la,lo);$('#popLoc').textContent=nr.full;
+ const r=$('.mapwrap').getBoundingClientRect();const pop=$('#pop');pop.style.left=Math.min(r.width-140,Math.max(140,e.clientX-r.left))+'px';pop.style.top=Math.max(110,e.clientY-r.top)+'px';pop.hidden=false;
+}
+map.addEventListener('keydown',e=>{const pin=e.target.closest?.('.pin');if(pin&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(pin.dataset.id,true);openDetail(pin.dataset.id)}});
+$('#popGo').onclick=()=>{$('#pop').hidden=true;openReport(popAt)};
+const ro=new ResizeObserver(()=>{if(!map.clientWidth)return;if(!ro.done){ro.done=1;fit()}else applyVB()});ro.observe(map);
+$('#legend').innerHTML=ST.map(s=>`<span><i style="background:${STC[s]}"></i>${STN[s]}</span>`).join('');
+
+function select(id,scroll){
+ state.sel=id;renderPins();
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+ if(scroll){const c=document.querySelector(`.card[data-id="${id}"]`);c?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+}
+function centerOn(i){const cx=X(i.lo),cy=Y(i.la);vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;applyVB()}
+
+// FEED
+function zoneOptions(sel,city,allLabel){
+ const groups=['ISB','RWP'].filter(c=>city==='all'||c===city);
+ return (allLabel?`<option value="all">${allLabel}</option>`:'')+groups.map(c=>`<optgroup label="${CITY[c]}">${Z.filter(z=>z.c===c).map(z=>`<option value="${esc(z.n)}"${z.n===sel?' selected':''}>${esc(z.n)}</option>`).join('')}</optgroup>`).join('');
+}
+function renderFilters(){
+ $('#pills').innerHTML=[['all','All'],...Object.entries(CATS).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="pill" data-cat="${k}" aria-pressed="${state.cat===k}">${k==='all'?ico('all'):`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${state.cat===k?'currentColor':CATS[k].c}" d="${IC[k]}"/></svg>`}${n}</button>`).join('');
+ if(state.zone!=='all'&&!(state.city==='all'||zByName(state.zone)?.c===state.city))state.zone='all';
+ $('#zone').innerHTML=zoneOptions(state.zone,state.city,'All sectors & localities');$('#zone').value=state.zone;
+ $('#fst').value=state.fst;$('#sort').value=state.sort;$('#city').value=state.city;$('#acity').value=state.city;
+}
+function cardHTML(i){
+ const c=CATS[i.cat];
+ return `<article class="card${state.sel===i.id?' on':''}" data-id="${i.id}" tabindex="0">
+ <img src="${img(i)}" alt="" loading="lazy">
+ <div>
+  <div class="meta"><span class="cat" style="color:${c.c}">${ico(i.cat)}<span style="color:var(--mut)">${c.one}</span></span>${tag(i.city)}<span>${i.id}</span></div>
+  <h3>${esc(i.title)}</h3>
+  <p class="loc">${esc(i.loc)}, ${CITY[i.city]}${i.agency?` · ${AG[i.agency].n}`:''}</p>
+  <div class="badges">${prB(i)}${stB(i.status)}</div>
+  ${trk(i)}
+  <div class="acts"><button class="up" data-up="${i.id}" aria-pressed="${!!i.voted}" aria-label="Upvote, ${i.up} votes">${ico('up')}${i.up}</button><button class="cm" data-open="${i.id}">${ico('cmt')}${i.comments.length} comments</button><span class="ago">${ago(i.created)}</span></div>
+ </div></article>`;
+}
+function renderFeed(){
+ const list=sorted(state.issues.filter(visible),state.sort);
+ const scope=state.zone!=='all'?state.zone:state.city==='all'?'Twin Cities':CITY[state.city];
+ $('#fTitle').textContent=`${scope} reports`;
+ const open=list.filter(i=>i.status!=='resolved').length;
+ $('#fSub').textContent=`${list.length} shown · ${open} open · ${list.filter(i=>prio(i).total>=75&&i.status!=='resolved').length} urgent`;
+ $('#list').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty box">No reports match these filters. <button class="btn sm" id="clr2">Clear filters</button></div>';
+}
+
+// ADMIN
+function renderAdmin(){
+ const all=state.issues.filter(i=>state.city==='all'||i.city===state.city);
+ const open=all.filter(i=>i.status!=='resolved'),urgent=open.filter(i=>prio(i).total>=75),prog=all.filter(i=>i.status==='progress'),res=all.filter(i=>i.status==='resolved');
+ const rate=all.length?Math.round(res.length/all.length*100):0;
+ const cnt=(l,c)=>l.filter(i=>i.city===c).length;
+ const avgRes=res.length?res.reduce((a,i)=>a+days(i),0)/res.length:0;
+ $('#aSub').textContent=`${state.city==='all'?'Islamabad & Rawalpindi':CITY[state.city]} · triage, assign and resolve street issues.`;
+ $('#kpis').innerHTML=[
+  ['Total reports',all.length,`Islamabad ${cnt(all,'ISB')} · Rawalpindi ${cnt(all,'RWP')}`],
+  ['Open / urgent',`${open.length} / ${urgent.length}`,`${open.filter(i=>!i.agency).length} still unassigned`,1],
+  ['In progress',prog.length,`${all.filter(i=>i.status==='assigned').length} assigned, waiting for crews`],
+  ['Resolution rate',rate+'%',res.length?`${res.length} resolved · avg ${dur(avgRes)} to fix`:'None resolved yet']
+ ].map(([a,b,c,h])=>`<div class="kpi${h?' hotk':''}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+ let rows=all.filter(i=>{
+  if(state.ast==='open'&&i.status==='resolved')return false;
+  if(!['all','open'].includes(state.ast)&&i.status!==state.ast)return false;
+  const q=state.q.trim().toLowerCase();
+  return !q||[i.id,i.title,i.loc,i.zone,i.desc,CITY[i.city],i.agency?AG[i.agency].n:''].join(' ').toLowerCase().includes(q)});
+ rows=sorted(rows,'prio');
+ $('#tbody').innerHTML=rows.length?rows.map(i=>{const p=prio(i).total,sg=suggest(i);return`<tr data-id="${i.id}" class="${state.sel===i.id?'hl':''}">
+  <td><span class="pnum" style="color:${pcol(p)}">${p}%</span><div class="pmini"><span style="width:${p}%;background:${pcol(p)}"></span></div></td>
+  <td><span class="tt">${esc(i.title)}</span><span class="tl">${i.id} · ${esc(i.loc)} ${tag(i.city)} · ${CATS[i.cat].one}</span></td>
+  <td><select data-st="${i.id}" aria-label="Status for ${i.id}" style="color:${STC[i.status]};font-weight:700">${ST.map(s=>`<option value="${s}"${s===i.status?' selected':''}>${STN[s]}</option>`).join('')}</select></td>
+  <td><select data-ag="${i.id}" aria-label="Authority for ${i.id}"><option value="">Unassigned</option>${Object.entries(AG).map(([k,a])=>`<option value="${k}"${k===i.agency?' selected':''}>${a.n}</option>`).join('')}</select>${sg&&sg!==i.agency?`<button class="sug" data-sug="${i.id}" style="border:0;background:none;padding:0;text-decoration:underline;cursor:pointer">Suggested: ${AG[sg].n}</button>`:''}</td>
+  <td><b>${i.up}</b></td>
+  <td>${i.status==='resolved'?'Closed in '+dur(days(i)):dur(days(i))}</td>
+  <td><button class="btn sm" data-open="${i.id}">View</button></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">No reports match.</td></tr>';
+ const agC={};open.forEach(i=>{const k=i.agency||'_';agC[k]=(agC[k]||0)+1});
+ const agRows=[...Object.keys(AG),'_'].map(k=>[k==='_'?'Unassigned':AG[k].n,agC[k]||0]);const mx=Math.max(1,...agRows.map(r=>r[1]));
+ $('#agBars').innerHTML=agRows.map(([n,v])=>`<div class="bar"><span>${n}</span><div><span style="width:${v/mx*100}%;background:${n==='Unassigned'?'var(--amS)':'var(--brand)'}"></span></div><b>${v}</b></div>`).join('');
+ const cC=Object.keys(CATS).map(k=>[k,open.filter(i=>i.cat===k).length]);const mc=Math.max(1,...cC.map(r=>r[1]));
+ $('#catBars').innerHTML=cC.map(([k,v])=>`<div class="bar"><span>${CATS[k].n}</span><div><span style="width:${v/mc*100}%;background:${CATS[k].c}"></span></div><b>${v}</b></div>`).join('');
+ $('#agList').innerHTML=Object.values(AG).map(a=>`<div><b>${a.n}</b> · ${a.f}<p class="ag">${a.d}</p></div>`).join('');
+ $('#q').value!==state.q&&($('#q').value=state.q);$('#ast').value=state.ast;
+}
+
+// mutations
+function logIt(i,text,s){i.log.push({t:Date.now(),text,...(s?{s}:{})})}
+function setStatus(id,s){
+ const i=byId(id);if(!i||i.status===s)return;
+ if(s!=='reported'&&!i.agency){const a=suggest(i);if(a){i.agency=a;logIt(i,`Auto-assigned to ${AG[a].n}`)}}
+ i.status=s;i.resolvedAt=s==='resolved'?Date.now():null;
+ logIt(i,`Status changed to ${STN[s]}`,s);
+ notify(`${i.id} is now ${STN[s]}${i.agency?' ('+AG[i.agency].n+')':''}: ${i.title}`,i.id,STC[s]);
+ commit();
+}
+function assign(id,a){
+ const i=byId(id);if(!i||(i.agency||'')===a)return;
+ i.agency=a||null;logIt(i,a?`Assigned to ${AG[a].n}`:'Authority removed, ticket unassigned');
+ if(a&&i.status==='reported'){i.status='assigned';logIt(i,'Status changed to Assigned','assigned')}
+ notify(a?`${i.id} assigned to ${AG[a].n}: ${i.title}`:`${i.id} is unassigned`,i.id,STC[i.status]);
+ commit();
+}
+function vote(id){const i=byId(id);i.voted=!i.voted;i.up+=i.voted?1:-1;commit()}
+function commit(){save();render()}
+
+function render(){
+ renderFilters();renderFeed();renderPins();renderBell();
+ if(state.view==='admin')renderAdmin();
+ if(state.detail)renderDetail();
+}
+
+// DETAIL
+function openDetail(id){state.detail=id;state.sel=id;renderDetail();$('#mDetail').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#dSheet .x')?.focus(),0);renderPins();renderFeed()}
+function closeModal(m){m.hidden=true;if(m.id==='mDetail')state.detail=null;if($('#mDetail').hidden&&$('#mReport').hidden)document.body.style.overflow=''}
+function renderDetail(){
+ const i=byId(state.detail);if(!i)return;
+ const p=prio(i),k=ST.indexOf(i.status),c=CATS[i.cat];
+ const stamp=s=>{const e=[...i.log].reverse().find(l=>l.s===s);return e?fmt(e.t):''};
+ const keep=$('#cText')?.value||'',keepN=$('#cName')?.value||'';
+ $('#dSheet').innerHTML=`<header><div><div class="meta"><span class="cat" style="color:${c.c}">${ico(i.cat)}<span style="color:var(--mut)">${c.one}</span></span>${tag(i.city)}<span>${i.id}</span>${stB(i.status)}</div><h2 id="dTitle" style="margin-top:6px">${esc(i.title)}</h2></div><button class="x" data-close aria-label="Close">×</button></header>
+ <div class="body">
+  <div class="box" style="--c:${STC[i.status]}"><div class="step">${ST.map((s,j)=>`<div class="${j<=k?'done':''} ${j===k?'cur':''}"><b>${j<k||i.status==='resolved'?'✓':j+1}</b><strong>${STN[s]}</strong><time>${j<=k?stamp(s):'Pending'}</time></div>`).join('')}</div></div>
+  <div class="dgrid">
+   <div class="col" style="gap:16px">
+    <img class="photo" src="${img(i)}" alt="Photo of ${esc(i.title)}">
+    <p class="desc">${esc(i.desc||'No description given.')}</p>
+    <dl class="kv"><dt>Location</dt><dd>${esc(i.loc)}, ${CITY[i.city]}</dd><dt>Coordinates</dt><dd>${i.la.toFixed(5)}° N, ${i.lo.toFixed(5)}° E <button class="btn sm" id="copyC" style="margin-left:6px;min-height:30px">Copy</button></dd><dt>Authority</dt><dd>${i.agency?`${AG[i.agency].n} · ${AG[i.agency].f}`:'Not yet assigned'}</dd><dt>Reported</dt><dd>${fmt(i.created)} (${ago(i.created)})</dd></dl>
+    <div class="box"><h3 class="sec">Priority score</h3>
+     <div class="ptotal"><b style="color:${pcol(p.total)}">${p.total}%</b><span class="note" style="margin:0">${p.total>=75?'Urgent':p.total>=55?'High':'Normal'} · capped at 100%</span></div>
+     <div class="bars">
+      <div class="bar"><span>Category severity</span><div><span style="width:${p.base/45*100}%;background:${c.c}"></span></div><b>+${p.base}</b></div>
+      <div class="bar"><span>${i.up} upvotes (½ pt each, max 35)</span><div><span style="width:${p.up/35*100}%;background:var(--blS)"></span></div><b>+${p.up}</b></div>
+      <div class="bar"><span>${dur(p.d)} open (2.5 pts/day, max 25)</span><div><span style="width:${p.age/25*100}%;background:var(--amS)"></span></div><b>+${p.age}</b></div>
+     </div></div>
+   </div>
+   <div class="col" style="gap:16px">
+    <div class="acts"><button class="up" data-up="${i.id}" aria-pressed="${!!i.voted}" style="min-height:44px;font-size:15px">${ico('up')}${i.voted?'Upvoted':'Upvote'} · ${i.up}</button><span class="note" style="margin:0">Upvotes raise the priority score.</span></div>
+    <div class="box"><h3 class="sec">Activity log</h3><ul class="log">${[...i.log].reverse().map(l=>`<li><i style="background:${l.s?STC[l.s]:'var(--mut)'}"></i><div>${esc(l.text)}<time>${fmt(l.t)}</time></div></li>`).join('')}</ul></div>
+    <div class="box"><h3 class="sec">Community discussion · ${i.comments.length}</h3>
+     <div class="comments">${i.comments.length?i.comments.map(m=>`<div class="cmt"><b>${esc(m.who)}</b><time>${ago(m.t)}</time><p>${esc(m.text)}</p></div>`).join(''):'<p class="note">No comments yet. Be the first to post an update.</p>'}</div>
+     <form class="cform" id="cForm" style="margin-top:12px"><textarea id="cText" placeholder="Post an update, e.g. still leaking this morning" aria-label="Comment" style="min-height:72px"></textarea><div><input type="text" id="cName" placeholder="Your name (optional)" aria-label="Your name"><button class="btn pri">Post comment</button></div></form>
+    </div>
+   </div>
+  </div>
+ </div>`;
+ $('#cText').value=keep;$('#cName').value=keepN;
+}
+$('#mDetail').addEventListener('submit',e=>{e.preventDefault();const t=$('#cText').value.trim();if(!t){$('#cText').focus();return}
+ const i=byId(state.detail);const who=$('#cName').value.trim()||'You';i.comments.push({who,t:Date.now(),text:t});$('#cText').value='';
+ save();render();toast('Comment posted to '+i.id,'#0a5c36');const cm=$('#dSheet .comments');cm?.lastElementChild?.scrollIntoView({block:'nearest'})});
+document.addEventListener('click',async e=>{
+ if(e.target.id==='copyC'){const i=byId(state.detail);try{await navigator.clipboard.writeText(`${i.la.toFixed(5)}, ${i.lo.toFixed(5)}`);toast('Coordinates copied','#0a5c36')}catch(_){toast('Copy blocked by the browser; coordinates: '+i.la.toFixed(5)+', '+i.lo.toFixed(5),'#64748b')}}
+});
+
+// REPORT
+const R={cat:'road',la:null,lo:null,photo:null,sample:null};
+const mini=$('#mini');
+mini.setAttribute('viewBox',`${X(72.945)} ${Y(33.755)} ${X(73.195)-X(72.945)} ${Y(33.51)-Y(33.755)}`);
+mini.innerHTML=`<g>${baseMap('n')}</g><g id="rpin"></g>`;
+$('#nlbl').setAttribute('font-size','24');
+$('#fCats').innerHTML=Object.entries(CATS).map(([k,v])=>`<label><input type="radio" name="fcat" value="${k}"${k==='road'?' checked':''}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="${v.c}" d="${IC[k]}"/></svg>${v.one}</label>`).join('');
+$('#fSamples').innerHTML=Object.keys(CATS).flatMap(k=>[[k,11],[k,12]]).map(([k,v])=>`<button type="button" data-sample="${k}:${v}" aria-pressed="false" aria-label="Sample ${CATS[k].one} photo"><img src="${genPhoto(k,v)}" alt=""></button>`).join('');
+function rZones(){$('#fZone').innerHTML=zoneOptions(null,$('#fCity').value,'Choose a zone')}
+function rPrio(){$('#fPrio').textContent=CATS[R.cat].sev+'%'}
+function rPhoto(){const src=R.photo||(R.sample?genPhoto(...R.sample.split(':').map((x,j)=>j?+x:x)):genPhoto(R.cat,1));$('#fPrev').src=src;
+ document.querySelectorAll('[data-sample]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sample===R.sample));$('#fNoPhoto').hidden=!(R.photo||R.sample)}
+function rPin(){
+ if(R.la==null){$('#rpin').innerHTML='';return}
+ const nr=nearest(R.la,R.lo);R.det=nr;
+ $('#rpin').innerHTML=pinSVG({id:'new',title:'New report',lo:R.lo,la:R.la,status:'reported',cat:R.cat},1.1,true);
+ $('#fDet').innerHTML=`<b>${esc(nr.full)}</b>${R.la.toFixed(5)}° N, ${R.lo.toFixed(5)}° E`;
+}
+function setPin(la,lo,fromZone){
+ R.la=la;R.lo=lo;const nr=nearest(la,lo);
+ if(!fromZone){$('#fCity').value=nr.z.c;rZones();$('#fZone').value=nr.z.n}
+ rPin();$('#fErr').hidden=true;
+}
+function openReport(at){
+ $('#rForm').reset();Object.assign(R,{cat:'road',la:null,lo:null,photo:null,sample:null});
+ $('#fCity').value=state.city==='RWP'?'RWP':'ISB';rZones();rPrio();rPhoto();$('#rpin').innerHTML='';
+ $('#fDet').innerHTML='<b>No pin yet</b>Click the map, or pick a zone and the pin goes to its centre.';$('#fErr').hidden=true;
+ if(at)setPin(at.la,at.lo);
+ $('#mReport').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#fTitleIn').focus(),0);
+}
+mini.addEventListener('click',e=>{const p=svgPt(mini,e);setPin(LA(p.y),LO(p.x))});
+$('#fCity').onchange=()=>{rZones();R.la=null;rPin();$('#fDet').innerHTML='<b>No pin yet</b>Pick a zone or click the map.'};
+$('#fZone').onchange=()=>{const z=zByName($('#fZone').value);if(z)setPin(z.la+(Math.random()-.5)*.003,z.lo+(Math.random()-.5)*.003,true)};
+$('#fCats').onchange=e=>{R.cat=e.target.value;rPrio();rPhoto();rPin()};
+$('#fSamples').onclick=e=>{const b=e.target.closest('[data-sample]');if(!b)return;R.sample=b.dataset.sample;R.photo=null;$('#fFile').value='';rPhoto()};
+$('#fNoPhoto').onclick=()=>{R.photo=null;R.sample=null;$('#fFile').value='';rPhoto()};
+$('#fFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Please choose an image file','#dc2626');return}
+ const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  try{R.photo=cv.toDataURL('image/jpeg',.82)}catch(_){R.photo=rd.result}R.sample=null;rPhoto()};im.onerror=()=>toast('Could not read that image','#dc2626');im.src=rd.result};rd.readAsDataURL(f)};
+$('#rForm').addEventListener('submit',e=>{
+ e.preventDefault();const title=$('#fTitleIn').value.trim(),zone=$('#fZone').value,err=$('#fErr');
+ if(title.length<5){err.textContent='Add a short title (at least 5 characters).';err.hidden=false;$('#fTitleIn').focus();return}
+ if(R.la==null&&!zByName(zone)){err.textContent='Drop a pin on the map or choose a zone / sector.';err.hidden=false;return}
+ if(R.la==null){const z=zByName(zone);setPin(z.la,z.lo,true)}
+ const nr=nearest(R.la,R.lo);const city=$('#fCity').value;
+ const zn=zByName(zone)&&zByName(zone).c===city?zone:nr.z.n;
+ const loc=zn===nr.z.n?nr.label.replace(/^Near /,''):zn;
+ const id='CSIR-'+(state.seq++);const now=Date.now();
+ let ph=R.photo,pv=1;if(!ph&&R.sample){const [c,v]=R.sample.split(':');if(c===R.cat)pv=+v;else ph=genPhoto(c,+v)}
+ const i={id,title,cat:R.cat,city:zByName(zn).c,zone:zn,loc,la:R.la,lo:R.lo,desc:$('#fDesc').value.trim(),photo:ph||null,pv:ph?null:(R.sample?pv:Math.floor(Math.random()*90)+20),up:0,voted:false,status:'reported',agency:null,created:now,resolvedAt:null,
+  log:[{t:now,s:'reported',text:'Report submitted by you'}],comments:[]};
+ state.issues.unshift(i);
+ closeModal($('#mReport'));
+ if(!visible(i)){state.city='all';state.cat='all';state.zone='all';state.fst='all'}
+ state.sel=id;
+ notify(`${id} submitted: ${title} at ${loc}, ${CITY[i.city]}. Initial priority ${prio(i).total}%.`,id,STC.reported);
+ commit();setView('citizen');centerOn(i);select(id,true);
+});
+
+// view switching
+function setView(v){
+ state.view=v;$('#citizen').hidden=v!=='citizen';$('#admin').hidden=v!=='admin';
+ $('#v-citizen').setAttribute('aria-pressed',v==='citizen');$('#v-admin').setAttribute('aria-pressed',v==='admin');
+ if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+ if(v==='admin')renderAdmin();else requestAnimationFrame(applyVB);
+}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='admin'||h==='citizen')setView(h)});
+
+// global events
+$('#city').onchange=e=>{state.city=e.target.value;render()};
+$('#acity').onchange=e=>{state.city=e.target.value;render()};
+$('#zone').onchange=e=>{state.zone=e.target.value;render();const z=zByName(state.zone);if(z){vb.w=W*.35;vb.h=vb.w*(map.clientHeight/map.clientWidth||1.2);centerOn(z)}};
+$('#fst').onchange=e=>{state.fst=e.target.value;render()};
+$('#sort').onchange=e=>{state.sort=e.target.value;renderFeed()};
+const clear=()=>{state.cat='all';state.zone='all';state.fst='all';render()};
+$('#clr').onclick=clear;
+$('#pills').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){state.cat=b.dataset.cat;render()}};
+$('#list').addEventListener('click',e=>{
+ if(e.target.id==='clr2')return clear();
+ const up=e.target.closest('[data-up]');if(up)return vote(up.dataset.up);
+ const card=e.target.closest('.card');if(card){select(card.dataset.id);openDetail(card.dataset.id)}
+});
+$('#list').addEventListener('keydown',e=>{const card=e.target.closest?.('.card');if(card&&e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(card.dataset.id)}});
+$('#list').addEventListener('mouseover',e=>{const card=e.target.closest('.card');if(card&&state.sel!==card.dataset.id){state.sel=card.dataset.id;renderPins();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===card))}});
+$('#dSheet').addEventListener('click',e=>{const up=e.target.closest('[data-up]');if(up)vote(up.dataset.up)});
+$('#q').oninput=e=>{state.q=e.target.value;renderAdmin()};
+$('#ast').onchange=e=>{state.ast=e.target.value;renderAdmin()};
+$('#tbody').addEventListener('change',e=>{const t=e.target;if(t.dataset.st)setStatus(t.dataset.st,t.value);if(t.dataset.ag!==undefined)assign(t.dataset.ag,t.value)});
+$('#tbody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)return openDetail(o.dataset.open);const s=e.target.closest('[data-sug]');if(s){const i=byId(s.dataset.sug);assign(i.id,suggest(i))}});
+$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.arm){delete b.dataset.arm;b.textContent='Reset demo data';seed();state.sel=null;commit();toast('Demo data restored','#64748b')}else{b.dataset.arm=1;b.textContent='Click again to confirm';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset demo data'},3500)}};
+$('#rep').onclick=()=>openReport();
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModal(m)}));
+// bell
+$('#bell').onclick=e=>{e.stopPropagation();const p=$('#npanel');p.hidden=!p.hidden;$('#bell').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)renderBell()};
+$('#readall').onclick=e=>{e.stopPropagation();state.notifs.forEach(n=>n.read=true);save();renderBell()};
+$('#nlist').onclick=e=>{const b=e.target.closest('[data-nid]');if(!b)return;const n=state.notifs.find(x=>String(x.id)===b.dataset.nid);if(n){n.read=true;save();renderBell();$('#npanel').hidden=true;if(n.iid&&byId(n.iid))openDetail(n.iid)}};
+document.addEventListener('click',e=>{if(!e.target.closest('.bellw'))$('#npanel').hidden=true;if(!e.target.closest('.pop')&&!e.target.closest('#map'))$('#pop').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#mReport').hidden)closeModal($('#mReport'));else if(!$('#mDetail').hidden)closeModal($('#mDetail'));$('#npanel').hidden=true;$('#pop').hidden=true}});
+setInterval(()=>{renderBell();if(state.view==='admin')renderAdmin()},60000);
+
+load();render();
+setView(location.hash==='#admin'?'admin':'citizen');
+}
+</script>
+</body>
+</html>
